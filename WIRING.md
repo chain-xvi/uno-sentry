@@ -1,93 +1,56 @@
-# Wiring Uno Sentry
+# Zero-wire ultrasonic + KY-008 sentry
 
-Flash the chosen sketch on the bare **5 V Uno R3**. Disconnect USB before assembly. Remove all previous wiring when switching sketches. Use only one mode at a time. The renders show placement and approximate lead routes. Follow the electrical connections here, regardless of jumper color.
+## 1. Find the digital header
 
-## Zero-Wire Quickstart
+With the USB-B connector on your right and the digital header nearest you, look for the small break between 7 and 8. Read the Uno markings. Disconnect all power before changing parts. Old sketches can drive pins unexpectedly, so first flash the default sketch on the bare board if its previous program is unknown.
 
-Read the module labels. Point the two cans outward over the digital header edge. If the pins do not line up exactly as below, stop. Never reverse the module to make it fit.
+```text
+DIGITAL      0 1 2 3 4   5   6   7   |   8    9    10    11   12 13 GND
+Optional KY              S   NC  -   |                            L
+Ultrasonic                           |  VCC  TRIG  ECHO  GND
+```
 
-| Uno socket | Module or lead | Role |
+## 2. Seat the HC-SR04
+
+Check your sensor's documentation. The Uno R3 specifies 20 mA per GPIO. Both D8 and D11 carry the sensor current, typically about 15 mA. Use only a module whose peak demand stays within 20 mA and that tolerates the reduced GPIO supply voltage. Stop if uncertain. Never connect these pins to power rails.
+
+| HC-SR04 | Uno | Direction |
 |---|---|---|
-| D8 | VCC | Software HIGH |
-| D9 | TRIG | 10 µs output pulse |
-| D10 | ECHO | Input |
-| D11 | GND | Software LOW |
-| D13 | Optional LED long leg | Also drives onboard L |
-| Adjacent GND | Resistor free end | Return for optional LED |
+| VCC | D8 | OUTPUT HIGH |
+| TRIG | D9 | 10 µs output |
+| ECHO | D10 | INPUT |
+| GND | D11 | OUTPUT LOW |
 
-```text
-HC-SR04    VCC  TRIG  ECHO  GND
-            |     |     |    |
-Uno         8     9    10   11   12   13   GND
-                                      |     |
-                                      +->|--R
-```
+Point the silver cans out over the edge. Align all four pins, check the printed labels and push straight down. Stop if reversed, offset or obstructed.
 
-For zero jumpers, tightly twist the short LED leg (flat side) to one resistor lead. Put the long leg in D13 and the free resistor lead in GND. Keep bare leads separated. R is 220 Ω or 330 Ω. If the joint is loose, skip the external LED.
+## 3. Choose the indicator
 
-The sensor typically draws about 15 mA. Each power GPIO carries that current. The Uno specifies 20 mA per I/O. Clone startup peaks and GPIO voltage drop vary, so this shortcut is conditional. Use only a known low-current module. If readings are erratic or current is uncertain, use the full build with regulated 5V and GND instead. Never tie D8 or D11 to power rails.
+The built-in L LED works with no extra parts. For a non-laser external light put the long LED leg in D13. Twist its short leg securely to a 220 Ω resistor and insert the free resistor lead in adjacent GND. Separate bare leads. Leave it off if the joint is loose.
 
-Reconnect USB and open Serial Monitor at 115200 baud. The L LED may flash during boot. Expect lines like `50 cm [#############.......] TRACK`.
+### Optional KY-008 clearance and safety checks
 
-## Full Matrix Mode
+The alignment drawing isolates the module. D6 and the center of the sensor header are about 10.4 mm apart. A 45 mm wide HC-SR04 extends over D5–D7. Two upright circuit boards in the same plane will overlap. **Leave the laser unplugged** unless your actual parts clear each other fully without bending, tilting, forcing pins or touching conductors.
 
-Use male-to-male jumpers. Each numbered breadboard strip connects a–e together and f–j separately. The center trench isolates the halves. Use separate strips for distinct signals. Leave the long power rails unused. If the matrix body covers holes, seat jumpers first or raise it just enough for clearance while keeping good pin contact.
+- Verify a 5 V module with internal current limiting, an unused center pin and documented peak current at or below 20 mA including startup. D5 sources and D7 sinks that full current. A 30 mA module exceeds the rating even for 5 ms. Pulse length only reduces average current.
+- Use only a verified Class 1 visible module. Skip unmarked, unknown or higher-class lasers. Secure the beam toward a matte wall below eye level, away from people, pets, glass, mirrors and shiny surfaces. Never look into the aperture or aim at eyes. If the beam points up or cannot be secured, omit it.
+- Complete the hand test with the laser removed. If all checks pass, set `ENABLE_LASER = true` in the sketch, upload with the laser removed, disconnect USB and align the three pins as below. Keep the beam path clear before powering up. Use a matte target outside the beam for laser tests. Never put a hand in the beam.
 
-| Uno | HC-SR04 |
-|---|---|
-| 5V | VCC |
-| D3 | TRIG |
-| D2 | ECHO |
-| GND | GND |
-
-### Orient and test the matrix
-
-View the dots from the front with the printed side at the bottom, pin 1 lower left. Check the package mark or datasheet. The expected 1088AS has positive rows and negative columns.
-
-```text
-             16 15 14 13 12 11 10  9
-              +-------------------+
-     row 1    | * . . . . . . . |  top left
-              |        ...        |
-     row 8    | . . . . . . . * |  bottom right
-              +------1088AS-------+
-              1  2  3  4  5  6  7  8
-```
-
-Before connecting GPIOs, test the isolated display. With USB off, wire 5V through 330 Ω (or 220 Ω) to pin 9 and GND to pin 13. Apply USB briefly. Only the top-left dot should light. Power off between changes. Repeat with positive pin 5 and negative pin 16 for bottom right. Remove test leads. If either fails, check orientation and the exact part datasheet before continuing. Never test without a resistor.
-
-| Index | Row from top (+) | Uno direct | Column from left (−) | Uno via individual R |
-|---|---|---|---|---|
-| 1 | 9 | D4 | 13 | D12 |
-| 2 | 14 | D5 | 3 | D13 |
-| 3 | 8 | D6 | 4 | A0 |
-| 4 | 12 | D7 | 10 | A1 |
-| 5 | 1 | D8 | 6 | A2 |
-| 6 | 7 | D9 | 11 | A3 |
-| 7 | 2 | D10 | 15 | A4 |
-| 8 | 5 | D11 | 16 | A5 |
-
-A0–A5 act as digital pins. Use eight resistors across the trench on unused numbered strips. Connect one end of each to its column and the other to the indicated Uno socket.
-
-```text
-D4..D11 ---- row anodes ->| column cathodes ---- R each ---- D12,D13,A0..A5
-                         matrix
-5V -------- VCC      D3 ---- TRIG
-GND ------- GND      D2 ---- ECHO
-
-D1 (TX) ----+-- R -- long (+) GREEN  short (-) -- row 1 / D4
-            +-- R -- long (+) YELLOW short (-) -- row 2 / D5
-            +-- R -- long (+) RED    short (-) -- row 3 / D6
-```
-
-| Light | Long leg via separate R | Short leg joins |
+| KY-008 | Uno | Function |
 |---|---|---|
-| Green | D1 | D4 / matrix pin 9 |
-| Yellow | D1 | D5 / matrix pin 14 |
-| Red | D1 | D6 / matrix pin 8 |
+| S | D5 | Normally LOW, optional HIGH pulses |
+| Middle | D6 | INPUT, floating, no pull-up |
+| − | D7 | OUTPUT LOW |
 
-Fan D1 out from a single five-hole strip. Branch each short lead from its existing row strip. Never force multiple wires into an Uno socket. Each R is 220 Ω (red-red-brown) or 330 Ω (orange-orange-brown). Prefer 330 Ω when available.
+Only insert straight down if the module's markings and geometry match. Three 5 ms pulses start 400 ms apart per uninterrupted lock. Losing the echo or leaving range allows another burst. To disable, unplug USB, remove the laser and restore the default sketch.
 
-The firmware scans one dot or status LED at a time, floating unused lines. With 5 V and a 1.8 V LED, peak current is about 14.5 mA at 220 Ω or 9.7 mA at 330 Ω. Lighting a whole row at once could overload a GPIO. Expect modest brightness indoors. D0 stays free. D1 is shared with the USB serial interface, so flash with the wiring removed. D13 may flicker the onboard L LED during scanning.
+## 4. Upload and test on Mac
 
-Reconnect USB after checking for shorts. A flashing dash means no valid echo. Check the sensor pin order and use a flat target. For a mirrored or scrambled pattern, repeat the corner test and check each pin against the table.
+Use a USB data cable. In Arduino IDE open `firmware/zero_wire/zero_wire.ino`, select Arduino Uno and the Mac USB serial port, and upload. Select Serial Monitor at 115200 baud. With the laser removed, move a hand from 40 cm to 20 cm. The bar grows as distance decreases.
+
+```text
+40.0 cm [#############.......] [CLEAR]
+20.0 cm [#################...] [TARGET LOCK]
+-- cm [....................] [NO ECHO]
+```
+
+A valid echo from 2 cm to under 30 cm triggers lock. From 30 through 400 cm the state is clear. Missing echoes, very close objects, fabric and angled targets can mislead ultrasound. For repeated missing echoes, disconnect USB, check pin order and retry with a flat book at 40 cm.

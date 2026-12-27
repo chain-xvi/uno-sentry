@@ -4,11 +4,11 @@ from mathutils import Vector
 b.ops.wm.read_factory_settings(use_empty=True)
 s=b.context.scene
 s.render.engine='CYCLES'
-s.cycles.samples=12
+s.cycles.samples=16
 s.cycles.use_denoising=False
 s.render.resolution_percentage=100
 s.render.image_settings.file_format='WEBP'
-s.render.image_settings.quality=73
+s.render.image_settings.quality=86
 s.world=b.data.worlds.new('Studio')
 s.world.color=(.24,.27,.34)
 s.view_settings.view_transform='AgX'
@@ -65,6 +65,7 @@ def label(x,y,z,txt,size,m=white,front=False):
  o.location=(x,y,z)
  if front:o.rotation_euler.x=math.pi/2
  attach(o,m)
+ return o
 def wire(m,*pts,r=.5):
  c=b.data.curves.new('Lead','CURVE')
  c.dimensions='3D'
@@ -78,14 +79,6 @@ def wire(m,*pts,r=.5):
  o=b.data.objects.new('Lead',c)
  s.collection.objects.link(o)
  attach(o,m)
-def resistor(x,y,z):
- part(x,y,z,2.4,6.6,2.4,tan,.95)
- for i,m in enumerate([red,red,mat('874520'),gold]):part(x,y-2+i*1.35,z,2.48,.42,2.48,m,.18)
-def lamp(x,y,z,m):
- disk(x,y,z+2,5,4,m)
- part(x,y,z+4,5,5,5,m,0,'sphere')
- disk(x,y,z+.25,5.6,.6,m)
- for i in [-1,1]:disk(x+i*1.27,y,z-2,.48,5,silver)
 def sensor(x,y,z):
  part(x,y,z+14,45,1.6,20,navy,.6)
  for i in [-1,1]:
@@ -122,91 +115,53 @@ label(-9,-10,1.91,'ARDUINO  R3',2)
 part(29,-21,3,6,6,2,silver)
 disk(29,-21,5,3,2,red)
 pins={}
-for start,y,names in [(-30,-24,list(range(8))),(-8,-24,[8,9,10,11,12,13,'G','REF','SDA','SCL']),(-30,24,['A5','A4','A3','A2','A1','A0']),(-12,24,['Vin','G','G','5V','3V','RST','IO','-'])]:
+for start,y,names in [(-30,-24,list(range(8))),(-8.156,-24,[8,9,10,11,12,13,'G','REF','SDA','SCL']),(-30,24,['A5','A4','A3','A2','A1','A0']),(-12,24,['Vin','G','G','5V','3V','RST','IO','-'])]:
  for i,n in enumerate(names):
   x=start+i*2.54
   pins[n]=(x,y,10)
   part(x,y,6,2.54,2.6,8,black,.12)
   part(x,y,10.02,1.25,1.25,.1,grey)
   label(x,y*.88,1.91,str(n),1.25)
+mint=mat('8cffd2',0,1)
+amber=mat('ffc354',0,1)
+ink=mat('0c1926')
 stage=2
-sensor(-4.19,-24,10)
+sensor(pins[8][0]+3.81,-24,10)
+def laser(x,y,z):
+ part(x,y,z+12,15,1.6,22,black,.5)
+ part(x,y-1.6,z+1.6,7.62,2.4,2.6,black,.2)
+ for i,t in enumerate(['S','o','-']):
+  u=x+(i-1)*2.54
+  part(u,y-1.6,z-1.9,.63,.63,5.5,gold)
+  label(u,y-.85,z+4.4,t,2.15,white,True)
+ for j in [-1,1]:
+  disk(x+j*5.7,y-.9,z+8,3,.2,gold,True)
+  disk(x+j*5.7,y-1,z+8,2,.2,black,True)
+ label(x,y-.88,z+7,'KY-008',1.65,white,True)
+ part(x,y-1.6,z+13,8,2,5,grey,.4)
+ disk(x,y-4,z+18,6.3,14,gold)
+ disk(x,y-4,z+25.15,5.1,.4,black)
+ disk(x,y-4,z+25.5,2.6,.4,red)
 stage=3
-lamp(22,-28,23,red)
-wire(silver,(20.73,-28,21),(18,-28,14),(4.73,-24,12),(4.73,-24,10),r=.25)
-resistor(23,-22,14)
-wire(silver,(23.27,-28,21),(23,-17,18),(23,-19,14),r=.25)
-wire(silver,(23,-25,14),(17,-25,12),(7.24,-24,10),r=.25)
+laser(pins[6][0],-22.4,19)
+stage=5
+laser(-46,-13,6)
 stage=4
 part(46,-11,8,16,13,12,black,1)
-wire(black,(52,-11,8),(67,-11,8),(80,25,5),(100,70,4),r=2)
-
-stage=40
-part(-17,15,28,54,2,24,black,1)
-for i,t in enumerate(['SERIAL MONITOR     115200','94 cm   [####......]   CLEAR','52 cm   [#######...]   TRACK','16 cm   [#########.]   ALERT']):
- label(-17,13.9,35-i*4.6,t,2.7,[white,green,yellow,red][i],True)
-stage=5
-part(0,-62,0,165,55,9,white,1)
-part(0,-62,4.51,164,4,.1,grey)
-for y in [-85,-39]:
- for j,m in [(-1,red),(1,navy)]:
-  part(0,y+j*4,4.55,159,.35,.1,m)
-  for i in range(60):
-   if i%6!=5:part((i-29.5)*2.54,y+j*1.27,4.54,1.18,1.18,.1,grey)
-for i in range(63):
- x=(i-31)*2.54
- for j in [-1,1]:
-  for k in range(5):part(x,-62+j*(3.81+k*2.54),4.54,1.25,1.25,.1,grey)
-  if (i+1)%5==0:label(x,-62+j*16,4.6,str(i+1),1.5,grey)
-stage=6
-sensor(52.07,-72.16,5)
-for i,(pin,m) in enumerate([('5V',red),(3,yellow),(2,green),('G',black)]):
- a,h,k=pins[pin]
- x=48.26+i*2.54
- wire(m,(a,h,k),(a,h,16),(x,-39,19+i),(x,-67,5))
-stage=7
-part(-34,-62,13,32,32,11,black,.6)
-label(-34,-78.1,13,'1088AS',3,white,True)
-for i in range(8):
- for j in range(8):
-  x,y=-48+i*4,-48-j*4
-  disk(x,y,18.55,3.38,.2,grey)
-  stage=13
-  if j%2==0 and i<6:disk(x,y,18.8,3.32,.4,lit)
-  stage=7
-rows=[9,14,8,12,1,7,2,5]
-cols=[13,3,4,10,6,11,15,16]
-for i,pin in enumerate(rows+cols):
- stage=8 if i<8 else 9
- x=-34.29+((pin-1 if pin<=8 else 16-pin)-3.5)*2.54
- y=-74.7 if pin<=8 else -49.3
- a,h,k=pins[i+4 if i<10 else 'A'+str(i-10)]
- if i>=8:
-  rx=-76.2+(i-8)*2.54
-  edge=-79-i*.22 if pin<=8 else -45+i*.22
-  wire(black,(x,y,5),(x,edge,7),(rx,edge,10),(rx,y,5))
-  resistor(rx,-62,7)
-  wire(silver,(rx,-67,5),(rx,-62,7),(rx,-57,5),r=.23)
-  x,y=rx,(-49.3 if pin<=8 else -74.7)
- way=[(-56-i*.95,-52,17)] if pin<=8 else []
- if i<8:
-  way+= [(x,-82 if pin<=8 else -42,10)]
- wire([yellow,green,navy,red][i%4],(a,h,k),(a,h,16+i%4),*way,(x,y,5))
-for i,m in enumerate([green,yellow,red]):
- stage=10+i
- x=1.27+10.16*i
- lamp(x,-69,9,mat('ffaf03',0,3) if i==1 else m)
- resistor(x+1.27,-62,7)
- wire(silver,(x+1.27,-67,5),(x+1.27,-62,7),(x+1.27,-57,5),r=.23)
- if i==0:
-  wire(black,pins[1],(-27,-24,20),(-10,-40,16),(2.54,-49.3,5))
- else:
-  wire(black,(x-8.89,-51.84,5),(x-4,-51,9),(x+1.27,-49.3,5))
- pin=rows[i]
- y=-72.16 if pin<=8 else -51.84
- a=-34.29+((pin-1 if pin<=8 else 16-pin)-3.5)*2.54
- edge=-81 if pin<=8 else -43
- wire(m,(a,y,5),(a,edge,7),(-13,edge,11),(x-1.27,-74.7,5))
+wire(black,(52,-11,8),(62,-11,8),(65,22,3),(58,45,1.3),(51,45,1.3),r=1.8)
+part(12,48,1,78,40,2,silver,1)
+for j in range(4):
+ for i in range(14):part(-19+i*4.8,46+j*4,2.2,4,3.4,.4,black,.18)
+part(12,35,2.1,26,10,.4,grey,.3)
+part(12,68,24,78,2,46,silver,1)
+part(12,66.8,24,75,.5,43,ink,.2)
+for i,(t,m) in enumerate([('SERIAL MONITOR   /   115200',white),('18.0 cm [################....]',mint),('[TARGET LOCK]',amber)]):
+ label(12,66.4,38-i*9,t,4,m,True)
+part(11,-16,3,2,1.5,1,amber)
+stage=1
+floor=mat('101a25')
+floor.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value=0
+part(0,0,-6,1000,1000,2,floor)
 b.ops.object.camera_add()
 cam=s.camera=b.context.object
 cam.data.type='ORTHO'
@@ -216,24 +171,40 @@ for loc,power,size in [((-80,-95,155),400000,115),((85,40,120),280000,90)]:
  o=b.context.object
  o.data.energy=power
  o.data.size=size
- o.rotation_euler=(Vector((0,-40,0))-o.location).to_track_quat('-Z','Y').to_euler()
-stage=1
-floor=mat('151d27')
-floor.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value=0
-part(0,0,-6,1000,1000,2,floor)
-for step in [13,*range(1,13)]:
+ o.rotation_euler=(Vector((0,-10,0))-o.location).to_track_quat('-Z','Y').to_euler()
+# Labels are parallel to the image plane. Leaders go to the actual sockets.
+for step in [2,3,1,4,5]:
  if os.getenv('STEPS') and str(step) not in os.environ['STEPS'].split(','):continue
+ stage=10+step
+ a={1:1,2:.54,3:.54,4:.59,5:.72}[step]
+ if step<4:
+  for i,t in enumerate(['S','NC','-','VCC','TRIG','ECHO','GND'],5):
+   if step==2 and i<8 or step==3 and i>7:continue
+   x=pins[i][0]
+   color=amber if i<8 else mint
+   part(x,-25.34,6,2.32,.15,6,color,.06)
+   part(x,-24,10.05,2.25,2.25,.04,color)
+   part(x,-24,10.1,1.45,1.45,.08,black)
+   if step==3:
+    for k in range(4):disk(x,-24,10.7+k,.18,.5,amber)
+   u=({1:-8,2:-4.346,3:-14.76}[step]+(i-{1:8,2:9.5,3:6}[step])*{1:8.8,2:13,3:15}[step])
+   y=-25.4-10*math.sin(a)
+   z=3-10*math.cos(a)
+   # Place overlay toward camera so it clears the studio floor.
+   y-=15*math.cos(a)
+   z+=15*math.sin(a)
+   wire(color,(x,-25.5,3),(x,-26.5,3),(u,y,z),r=.085)
+   for j,txt in enumerate(['D'+str(i),t]):
+    off=2.3+j*3.4
+    tag=label(u,y-off*math.sin(a),z-off*math.cos(a),txt,3.05 if j==0 else 2.25,color)
+    tag.rotation_euler.x=math.pi/2-a
  for o in s.objects:
   n=o.get('stage',1)
-  o.hide_render=n>step or (step>=5 and n in (2,3,4) and not(step==13 and n==4))
-  if n==40:o.hide_render=step!=4
- target=Vector((0,-41,6) if step>=5 else (0,-6,9))
- cam.location=target+Vector((56,-171,163) if step>=5 else (34,-152,144))
+  o.hide_render=n not in [1,stage,step] and not(n==2 and step in [4,5])
+ target=Vector({1:(-3,-7,4),2:(-4,-23,12),3:(-12,-23,14),4:(13,18,19),5:(-5,0,9)}[step])
+ cam.location=target+Vector((0 if step<4 else 42,-180,180*math.tan(a)))
  cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
- cam.data.ortho_scale=206 if step>=5 else 119
- s.render.resolution_x,s.render.resolution_y=(1440,990) if step==13 else (960,646)
- s.render.filepath=os.path.abspath('site/steps/step-%02d.webp'%step)
+ cam.data.ortho_scale={1:99,2:77,3:83,4:149,5:113}[step]
+ s.render.resolution_x,s.render.resolution_y=(1440,1080)
+ s.render.filepath=os.path.abspath('site/sentry.webp' if step==5 else 'site/steps/step-%02d.webp'%step)
  b.ops.render.render(write_still=True)
- if step==13:
-  import shutil
-  shutil.copyfile(s.render.filepath,'site/sentry.webp')

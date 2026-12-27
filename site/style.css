@@ -14,13 +14,13 @@ svg,small,h1 span,.source a{color:var(--accent)}
 .hero,.guide{display:grid;grid-template-columns:43% 57%;align-items:center}
 .hero{padding:42px 0 32px}
 .hero img{width:100%;mask-image:radial-gradient(ellipse 66% 64%,#000 65%,transparent)}
-small,#badge,b,em,.source a{font: bold 12px/1.5 monospace;letter-spacing:1px}
+small,b,.source a{font: bold 12px/1.5 monospace;letter-spacing:1px}
 h1,h2,h3{line-height:1.04;letter-spacing:-.055em;margin:0}
 h1{font-size:clamp(54px,7vw,98px);margin:18px 0}
 p,footer{color:var(--muted)}
 .hero p{max-width:430px;font-size:19px;margin:0 0 30px}
 button,.primary,.parts{font:600 15px Arial;cursor:pointer;border:none;background:none;color:inherit;padding:13px 18px;display:inline-block;border-radius:8px}
-.primary,.controls .primary,.switch [aria-pressed=true]{background:var(--accent);color:#11200d}
+.primary,.controls .primary{background:var(--accent);color:#11200d}
 button:hover,.primary:hover{color:var(--ink);background:#304458}
 .levels,.heading,.source,footer,.controls{justify-content:space-between}
 .levels{border-block:1px solid var(--line);padding:22px 4%;font-size:17px;font-weight:bold}
@@ -31,12 +31,9 @@ i{display:inline-block;width:10px;height:10px;border-radius:50%;background:curre
 section[id]{margin:64px 0}
 h2{font-size:clamp(32px,4vw,48px)}
 .heading,#pins h2{margin-bottom:25px}
-.switch{border:1px solid var(--line);padding:4px;border-radius:12px}
-.switch button{padding:11px 20px}
 .guide{grid-template-columns:56% 44%;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#101e2b}
 .frame{align-self:stretch;display:grid;align-items:center;position:relative;background:#091622}
 .frame img{width:100%;display:block}
-#badge,em{position:absolute;background:#08121ee6;top:16px;left:16px;padding:6px 12px;border-radius:6px}
 em{left:auto;right:16px;font-weight:400}
 article{padding:34px}
 h3{font-size:31px;margin-top:12px;letter-spacing:-1px}
@@ -45,16 +42,12 @@ td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
 th{color:var(--muted);font:13px monospace}
 .controls{margin-top:24px}
 :disabled{opacity:.35;cursor:default}
-#rail{display:flex;gap:10px;margin-top:14px;overflow:auto}
-#rail button{position:relative;border:2px solid var(--line);padding:0;min-width:76px;width:106px;overflow:hidden}
+#rail{display:flex;gap:10px;margin-bottom:16px;overflow:auto}
+#rail button{position:relative;border:2px solid var(--line);padding:0;min-width:0;width:106px;overflow:hidden}
 #rail img{width:100%;display:block}
 #rail span{position:absolute;bottom:0;left:0;padding:3px 6px;background:#071321;font:12px monospace}
 #rail [aria-current=true]{border-color:var(--accent)}
 .note,footer{font-size:14px}
-details{border-block-start:1px solid var(--line);padding:17px 0}
-summary{cursor:pointer;font-size:19px;font-weight:bold}
-details table{margin-bottom:20px}
-details h3{font-size:20px;margin-top:24px}
 .source,pre{background:#101e2b;margin:0;padding:16px 22px}
 .source{border-radius:12px 12px 0 0;border-bottom:1px solid var(--line)}
 pre{max-height:420px;overflow:auto;border-radius:0 0 12px 12px;font:14px/1.65 monospace}
@@ -66,6 +59,15 @@ nav{gap:15px;height:64px}.repo{display:none}.brand{font-size:17px;gap:6px}
 .hero p{font-size:17px}.parts,.primary{padding:13px}
 .levels{padding:15px 0;font-size:15px}b{display:block;margin:4px 0;font-size:12px}
 .heading{align-items:flex-start;flex-direction:column;gap:20px}
-article{padding:21px}section[id]{margin:38px 0}#badge,em{top:8px;font-size:10px}
+article{padding:21px}section[id]{margin:38px 0}
 .source{padding:12px}.source a{letter-spacing:0}#copy{font-size:13px}
 }
+.frame a{cursor:zoom-in}
+#reference{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+#safety{border-left:3px solid #ffc354;background:#141f28;margin:32px 0;padding:16px 26px}
+li{margin:12px 0;color:#ccdae4}
+ul{padding-left:18px}
+p a,#table a{color:var(--accent);text-decoration:underline}
+#table a{display:block;margin-top:16px}
+#rail button{flex-shrink:1}
+@media(max-width:800px){#reference{grid-template-columns:1fr}.levels b{font-size:11px}.levels div{font-size:13px}.levels i{margin-right:5px;width:7px;height:7px}#safety{padding:10px 15px}}
