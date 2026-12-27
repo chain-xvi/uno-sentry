@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Uno Sentry — Zero-wire ultrasonic + KY-008 laser sentry</title>
-<meta name="description" content="Build a proximity monitor with a Miuzei Arduino Uno R3 kit. Follow four 3D steps with zero jumper wires.">
+<meta name="description" content="Build a zero-wire Uno R3 sentry with a KY-008 laser, an HC-SR04 and three distance zones. Follow four illustrated steps and copy the sketch.">
 <link rel="stylesheet" href="style.css">
 <header><nav>
 <a href="#" class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="8"/><path d="M16 16L26 6M16 0v5M16 27v5M0 16h5M27 16h5"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg> Uno Sentry</a>
@@ -13,11 +13,16 @@
 <section class="hero">
 <div><small>ARDUINO UNO R3 &nbsp; / &nbsp; ZERO-WIRE BUILD</small>
 <h1>Uno Sentry<span>.</span></h1>
-<p>Turn your Miuzei Uno into an ultrasonic sentry. Get a live distance bar and a light at under 30 cm. Add a KY-008 laser only if it passes the safety checks.</p>
+<p>Turn your Uno R3 into a three-stage proximity monitor. Inside one metre, the KY-008 laser and onboard LED light together. As a target gets closer, they blink faster.</p>
 <a class="primary" href="#build">Start building ↓</a><a class="parts" href="#code">Get the sketch ↓</a></div>
-<img src="sentry.webp" alt="Uno R3 and HC-SR04 with optional KY-008 set aside">
+<img src="sentry.webp" alt="Uno R3 and HC-SR04 with KY-008 set beside the board">
 </section>
-<div class="levels"><div><i></i>0 jumpers <b>€0 extra</b></div><div><i></i>4 steps <b>USB-B</b></div><div><i></i>Target lock <b>&lt; 30 cm</b></div></div>
+<div class="levels" aria-label="Three proximity zones">
+<div><i></i>Solid on <b>50 to &lt;100 cm</b><span>Continuously on</span></div>
+<div><i></i>1s blink <b>20 to &lt;50 cm</b><span>500 ms on / 500 ms off</span></div>
+<div><i></i>Fast strobe <b>Under 20 cm</b><span>100 ms on / 100 ms off</span></div>
+</div>
+<p class="clear"><code>[CLEAR]</code> At 100 cm or farther, or with no echo, both outputs turn off.</p>
 <section id="build">
 <div class="heading"><h2>Build guide</h2><small>ZERO-WIRE &nbsp; / &nbsp; 01–04</small></div>
 <div id="rail"></div>
@@ -30,22 +35,21 @@
 <section id="pins"><h2>Pin map &amp; safety</h2>
 <div id="reference"></div>
 <div id="safety">
-<h3>Before using a laser</h3>
-<p>Keep the KY-008 unplugged if any check is uncertain. Use the onboard L light instead.</p>
-<ul>
-<li><strong>Clearance.</strong> The sensor spans D5–D7. Two upright boards in the same plane will collide. Only use parts that fully seat without bending or touching. The step 3 illustration isolates the laser to show alignment.</li>
-<li><strong>Current.</strong> Verify 5 V, onboard current limiting, an unused center pin and a documented peak of 20 mA or less, including startup. D5 and D7 carry the full current. Short pulses reduce average current only. Never drive a 30 mA module directly.</li>
-<li><strong>Eyes.</strong> Use only a verified Class 1 module. Secure it facing a matte wall below eye level. Never aim at eyes, people, animals, glass or reflective surfaces. Skip a module that points up. Never look into the aperture.</li>
-</ul>
-<p>After the hand test, if every check passes, change <code>ENABLE_LASER</code> to <code>true</code> and upload with the laser removed. Unplug USB, seat the module and secure its aim before powering up. Test with a matte object outside the beam. A lock produces three 5 ms pulses spaced 400 ms apart. A new lock can trigger another burst.</p>
+<h3>Laser enabled by default</h3>
+<p>At 50 to under 100 cm the beam stays on. Secure a verified Class 1 laser toward a matte wall below eye level before powering up. Never aim at eyes, people, animals or reflective surfaces.</p>
+<p>Check that the 5 V KY-008 has onboard current limiting and an unused center pin. D5 and D7 each carry the full module current. Stay within 20 mA per pin, including startup and continuous use. If unsure, leave the laser out and use the onboard LED.</p>
 </div>
 <h3>Optional LED swap</h3>
 <p>Leave the laser out. Insert the long leg of a 5 mm LED into D13. Twist the short leg securely to a 220 Ω resistor and insert the free resistor lead into adjacent GND. Separate bare leads. If loose, use the onboard L light.</p>
 </section>
 <section id="code"><div class="heading"><h2>Firmware</h2><small>ARDUINO:AVR:UNO</small></div>
-<p>Paste into a new Arduino IDE sketch on your Mac. Select Arduino Uno and the USB port, then Upload. The onboard LED works immediately. Laser output is off by default. <a href="#safety">Read the safety checks first.</a></p>
+<p>Paste into a new Arduino IDE sketch on your Mac. Select Arduino Uno and the USB port, then Upload. The HC-SR04 pings every 80 ms. Open Serial Monitor at 115200 baud for the live distance bar. <a href="#safety">Read the safety checks first.</a></p>
 <div class="source"><a download id="file" href="zero_wire.ino">zero_wire.ino ↓</a><button id="copy" disabled>Copy code</button></div>
 <pre tabindex="0"><code id="sketch"></code></pre>
+<h3>Flash and monitor in one line</h3>
+<p>From the <a href="https://github.com/chain-xvi/uno-sentry">repository</a> root with the Arduino AVR core installed, replace the example Mac port with the Uno port from <code>arduino-cli board list</code>.</p>
+<div class="source"><small>ARDUINO CLI</small><button id="copy-cli">Copy command</button></div>
+<pre tabindex="0"><code id="cli">PORT=/dev/cu.usbmodemXXXX; arduino-cli compile --fqbn arduino:avr:uno --upload -p "$PORT" firmware/zero_wire &amp;&amp; arduino-cli monitor -p "$PORT" --config baudrate=115200</code></pre>
 </section>
 <footer>Uno Sentry &nbsp; / &nbsp; For desk experiments only. A missing echo does not mean the path is clear.<a href="#">Back to top ↑</a></footer>
 </main><script src="guide.js"></script>

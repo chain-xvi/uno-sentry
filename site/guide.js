@@ -2,16 +2,16 @@ const $ = id => document.getElementById(id);
 const steps = [
   ['Find the header gap',
    'Place the bare Uno with USB-B on your right. Locate the gap between 7 and 8 along the near edge. If the previous sketch is unknown, upload the default sketch to the bare board first. Unplug USB.',
-   [['Digital pins','Use'],['D5–D7 · amber','Optional KY-008'],['D8–D11 · mint','HC-SR04']]],
+   [['Digital pins','Use'],['D5–D7 · amber','KY-008'],['D8–D11 · mint','HC-SR04']]],
   ['Seat the HC-SR04',
    'Face the silver cans out over the edge. Match all four labels and press straight down. Check sensor specs first. Typical draw is 15 mA. Both supply pins have a 20 mA limit. Stop if peak current is unknown or the module needs a full regulated 5 V.',
    [['Sensor','Uno'],['VCC','D8 · HIGH'],['TRIG','D9 · output'],['ECHO','D10 · input'],['GND','D11 · LOW']]],
-  ['Check the KY-008 fit',
-   'Leave it unplugged for the hand test. This isolated view shows pin order only. Upright boards can overlap and the illustrated laser points up. Use the onboard LED unless clearance, peak current and eye safety are verified. Never aim at eyes or reflective surfaces.',
-   [['Optional laser','Uno'],['S','D5 · pulse output'],['Middle','D6 · floating INPUT'],['−','D7 · OUTPUT LOW']]],
-  ['Upload and wave',
-   'With the laser removed, connect USB-B to your Mac. Paste the sketch in Arduino IDE, choose Arduino Uno and the USB port, then Upload. Open Serial Monitor and wave a hand at 15–25 cm. Watch the bar grow and the L LED light. NO ECHO means no valid reading.',
-   [['Monitor','Expected result'],['USB serial','115200 baud'],['2 to under 30 cm','[TARGET LOCK]'],['30–400 cm','[CLEAR]']]]
+  ['Seat the KY-008',
+   'The laser is enabled by default. With USB unplugged, match all three pins. This view isolates the laser for clarity. Only seat it if both boards fit freely and the laser draws 20 mA or less, including startup. Secure its aim toward a matte wall below eye level, away from eyes and reflections.',
+   [['KY-008','Uno'],['S','D5 · follows L LED'],['Middle','D6 · floating INPUT'],['−','D7 · OUTPUT LOW']]],
+  ['Test all three zones',
+   'Connect USB-B to your Mac. Select Arduino Uno and its USB port in Arduino IDE, then upload the sketch. Open Serial Monitor at 115200 baud. Move a flat target toward the sensor outside the beam. The laser and L LED switch together.',
+   [['Distance','Serial Monitor'],['100 cm or more / no echo','[CLEAR]'],['50 to under 100 cm','[SOLID ON]'],['20 to under 50 cm','[1S BLINK]'],['Under 20 cm','[FAST STROBE]']]]
 ];
 const pad = n => String(n).padStart(2,'0');
 const src = i => 'steps/step-'+pad(i+1)+'.webp';
@@ -58,13 +58,20 @@ fetch('zero_wire.ino').then(r=>{
   $('sketch').textContent=code;
   $('copy').disabled=false;
 }).catch(()=>{ $('sketch').textContent='Use the download link above to open the sketch.'; });
-$('copy').onclick=async()=>{
-  try{
-    await navigator.clipboard.writeText($('sketch').textContent);
-    $('copy').textContent='Copied ✓';
-  }catch{
-    getSelection().selectAllChildren($('sketch'));
-    $('copy').textContent='Press Ctrl/Cmd+C';
-  }
-  setTimeout(()=>$('copy').textContent='Copy code',2200);
-};
+function copyButton(button, source) {
+  const label = button.textContent;
+  let reset;
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(source.textContent);
+      button.textContent = 'Copied ✓';
+    } catch {
+      getSelection().selectAllChildren(source);
+      button.textContent = 'Press Ctrl/Cmd+C';
+    }
+    clearTimeout(reset);
+    reset = setTimeout(() => { button.textContent = label; }, 2200);
+  };
+}
+copyButton($('copy'), $('sketch'));
+copyButton($('copy-cli'), $('cli'));

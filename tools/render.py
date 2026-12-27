@@ -155,7 +155,7 @@ for j in range(4):
 part(12,35,2.1,26,10,.4,grey,.3)
 part(12,68,24,78,2,46,silver,1)
 part(12,66.8,24,75,.5,43,ink,.2)
-for i,(t,m) in enumerate([('SERIAL MONITOR   /   115200',white),('18.0 cm [################....]',mint),('[TARGET LOCK]',amber)]):
+for i,(t,m) in enumerate([('SERIAL MONITOR   /   115200',white),('18.0 cm [#################...]',mint),('[FAST STROBE]',amber)]):
  label(12,66.4,38-i*9,t,4,m,True)
 part(11,-16,3,2,1.5,1,amber)
 stage=1
