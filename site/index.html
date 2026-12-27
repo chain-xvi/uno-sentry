@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uno Sentry — Arduino ultrasonic monitor build guide</title>
+<meta name="description" content="Build a proximity monitor with a Miuzei Arduino Uno R3 kit. Follow numbered 3D wiring steps and copy either sketch.">
+<link rel="stylesheet" href="style.css">
+<header><nav>
+<a href="#" class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="8"/><path d="M16 16L26 6M16 0v5M16 27v5M0 16h5M27 16h5"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg> Uno Sentry</a>
+<a href="#build">Build</a><a href="#pins">Wiring</a><a href="#code">Code</a><a class="repo" href="https://github.com/chain-xvi/uno-sentry">GitHub ↗</a>
+</nav></header>
+<main>
+<section class="hero">
+<div><small>ARDUINO UNO R3 &nbsp; / &nbsp; DIY PROJECT</small>
+<h1>Uno Sentry<span>.</span></h1>
+<p>Build an ultrasonic proximity monitor with your Miuzei kit. Start with zero jumpers or add an 8×8 display and three status lights.</p>
+<a class="primary" href="#build">Start building &nbsp; ↓</a><a class="parts" href="https://github.com/chain-xvi/uno-sentry/blob/main/BOM.md">€0 extra parts ↗</a></div>
+<img src="sentry.webp" alt="Arduino Uno wired to an 8×8 matrix, three status lights and an HC-SR04 on a breadboard">
+</section>
+<div class="levels"><div><i></i>Clear <b>81–400 cm</b></div><div><i></i>Track <b>21–80 cm</b></div><div><i></i>Alert <b>2–20 cm</b></div></div>
+<section id="build">
+<div class="heading"><h2>Build guide</h2><div class="switch"><button id="zero">Zero-Wire</button><button id="matrix">Full Matrix</button></div></div>
+<div class="guide"><div class="frame"><a id="zoom" target="_blank" rel="noopener"><img id="photo" alt=""><span id="badge"></span><em>Enlarge ↗</em></a></div>
+<article aria-live="polite"><small id="counter"></small><h3 id="title"></h3><p id="caption"></p><div id="table"></div>
+<div class="controls"><button id="prev">← Back</button><button class="primary" id="next">Next step →</button></div>
+</article></div>
+<div id="rail"></div>
+<p class="note">Disconnect USB before changing connections. Renders show placement. Use the tables for exact pins. Never connect an external LED without a resistor.</p>
+</section>
+<section id="pins"><h2>Wiring reference</h2><div id="reference"></div></section>
+<section id="code"><div class="heading"><h2>Firmware</h2><div class="switch"><button id="quick">Zero-Wire</button><button id="full">Full Matrix</button></div></div>
+<p>Connect the bare board over USB. Open the sketch in Arduino IDE, choose Arduino Uno and the matching port, then click Upload. Unplug before wiring.</p>
+<div class="source"><a download id="file"></a><button id="copy">Copy code</button></div>
+<pre tabindex="0"><code id="sketch"></code></pre>
+</section>
+<footer>Uno Sentry &nbsp; / &nbsp; For desk experiments only. A missing echo does not mean the path is clear.<a href="#">Back to top ↑</a></footer>
+</main><script src="guide.js"></script>
+</html>
