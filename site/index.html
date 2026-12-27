@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Uno Sentry — Zero-wire ultrasonic + KY-008 laser sentry</title>
-<meta name="description" content="Build a zero-wire Uno R3 sentry with a KY-008 laser, an HC-SR04 and three distance zones. Follow four illustrated steps and copy the sketch.">
+<meta name="description" content="Build a zero-wire Uno R3 sentry with a 4 cm movement trigger, a 20-second hold and three distance zones. Follow four illustrated steps and copy the sketch.">
 <link rel="stylesheet" href="style.css">
 <header><nav>
 <a href="#" class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="8"/><path d="M16 16L26 6M16 0v5M16 27v5M0 16h5M27 16h5"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg> Uno Sentry</a>
@@ -13,16 +13,21 @@
 <section class="hero">
 <div><small>ARDUINO UNO R3 &nbsp; / &nbsp; ZERO-WIRE BUILD</small>
 <h1>Uno Sentry<span>.</span></h1>
-<p>Turn your Uno R3 into a three-stage proximity monitor. Inside one metre, the KY-008 laser and onboard LED light together. As a target gets closer, they blink faster.</p>
+<p>Move a target by 4 cm or more to wake the KY-008 laser and onboard LED. Each movement restarts a 20-second timer. During the hold, distance sets the blink rate.</p>
 <a class="primary" href="#build">Start building ↓</a><a class="parts" href="#code">Get the sketch ↓</a></div>
 <img src="sentry.webp" alt="Uno R3 and HC-SR04 with KY-008 set beside the board">
 </section>
-<div class="levels" aria-label="Three proximity zones">
-<div><i></i>Solid on <b>50 to &lt;100 cm</b><span>Continuously on</span></div>
+<div class="levels" aria-label="Three patterns during the active hold">
+<div><i></i>Solid on <b>50 cm or more</b><span>Also on if the echo is lost</span></div>
 <div><i></i>1s blink <b>20 to &lt;50 cm</b><span>500 ms on / 500 ms off</span></div>
 <div><i></i>Fast strobe <b>Under 20 cm</b><span>100 ms on / 100 ms off</span></div>
 </div>
-<p class="clear"><code>[CLEAR]</code> At 100 cm or farther, or with no echo, both outputs turn off.</p>
+<p class="clear"><code>[IDLE]</code> Both lights are off at startup and after 20 seconds without movement.</p>
+<details class="motion">
+<summary>What restarts the 20-second timer?</summary>
+<p>The Uno compares consecutive valid readings every 80 ms. A change of at least 4 cm in either direction restarts the full 20,000 ms hold. The first reading after startup or a missing echo sets the baseline.</p>
+<p>A target leaving the area under 1 m also counts, even if it moves only from 99 to 100 cm. Losing its echo triggers the hold once. The lights stay solid while the echo is missing, then turn off when the timer expires. Repeated missing echoes do not restart it.</p>
+</details>
 <section id="build">
 <div class="heading"><h2>Build guide</h2><small>ZERO-WIRE &nbsp; / &nbsp; 01–04</small></div>
 <div id="rail"></div>
@@ -36,7 +41,7 @@
 <div id="reference"></div>
 <div id="safety">
 <h3>Laser enabled by default</h3>
-<p>At 50 to under 100 cm the beam stays on. Secure a verified Class 1 laser toward a matte wall below eye level before powering up. Never aim at eyes, people, animals or reflective surfaces.</p>
+<p>The beam can stay on for 20 seconds after a target leaves. Further motion extends that time. Secure a verified Class 1 laser toward a matte wall below eye level before powering up. Never aim at eyes, people, animals or reflective surfaces.</p>
 <p>Check that the 5 V KY-008 has onboard current limiting and an unused center pin. D5 and D7 each carry the full module current. Stay within 20 mA per pin, including startup and continuous use. If unsure, leave the laser out and use the onboard LED.</p>
 </div>
 <h3>Optional LED swap</h3>

@@ -1,16 +1,20 @@
 // Uno Sentry | Arduino Uno R3 (5 V) | Serial Monitor 115200
-// Laser enabled at startup. Secure the beam on a matte wall away from eyes.
+// Laser enabled on movement. Secure the beam on a matte wall away from eyes.
 // Check WIRING.md before power-up. D5 and D7 must each carry <= 20 mA.
 const byte laserS = 5, middle = 6, laserMinus = 7;
 const byte supply = 8, trig = 9, echo = 10, sensorMinus = 11;
 const unsigned long pingMs = 80, timeoutUs = 25000, usPerCm = 58;
 
-enum Zone { CLEAR, SOLID, BLINK, STROBE };
-Zone zone = CLEAR;
+const unsigned long moveUs = 4 * usPerCm, nearUs = 100 * usPerCm;
+const unsigned long holdMs = 20000UL;
+unsigned long previousUs, lastMoveMs;
+
+enum Zone { IDLE, SOLID, BLINK, STROBE };
+Zone zone = IDLE;
 bool lit = false;
 unsigned long lastToggleMs;
-enum PingState { IDLE, TRIGGER_HIGH, WAIT_RISE, WAIT_FALL };
-PingState ping = IDLE;
+enum PingState { PING_READY, TRIGGER_HIGH, WAIT_RISE, WAIT_FALL };
+PingState ping = PING_READY;
 unsigned long lastPingMs, triggerUs, riseUs;
 
 void driveLow(byte pin) {
@@ -38,18 +42,26 @@ void setLights(bool on) {
 }
 
 void finishPing(unsigned long widthUs, unsigned long nowMs) {
-  ping = IDLE;
-  Zone next = CLEAR;
-  if (widthUs > 0 && widthUs < 100 * usPerCm) {
-    if (widthUs < 20 * usPerCm) next = STROBE;
-    else if (widthUs < 50 * usPerCm) next = BLINK;
-    else next = SOLID;
+  ping = PING_READY;
+  // Zero means no echo. Only compare distances from two valid pings.
+  unsigned long changeUs = widthUs > previousUs ? widthUs - previousUs : previousUs - widthUs;
+  bool moved = previousUs && widthUs && changeUs >= moveUs;
+  bool departed = previousUs && previousUs < nearUs && (!widthUs || widthUs >= nearUs);
+  previousUs = widthUs;
+  if (moved || departed) lastMoveMs = nowMs;
+
+  // A lost echo acts as far away during the hold, never as zero cm.
+  Zone next = IDLE;
+  if (moved || departed || zone != IDLE) {
+    if (!widthUs || widthUs >= 50 * usPerCm) next = SOLID;
+    else if (widthUs >= 20 * usPerCm) next = BLINK;
+    else next = STROBE;
   }
   // Start each active zone ON. Repeated readings preserve blink phase.
   if (next != zone) {
     zone = next;
     lastToggleMs = nowMs;
-    setLights(zone != CLEAR);
+    setLights(zone != IDLE);
   }
 
   if (widthUs) {
@@ -61,10 +73,10 @@ void finishPing(unsigned long widthUs, unsigned long nowMs) {
     Serial.print(F("--"));
   }
   Serial.print(F(" cm ["));
-  byte bars = zone == CLEAR ? 0 : 20 - widthUs / (5 * usPerCm);
+  byte bars = widthUs && widthUs < nearUs ? 20 - widthUs / (5 * usPerCm) : 0;
   for (byte i = 0; i < 20; ++i) Serial.print(i < bars ? '#' : '.');
   switch (zone) {
-    case CLEAR:  Serial.println(F("] [CLEAR]")); break;
+    case IDLE:   Serial.println(F("] [IDLE]")); break;
     case SOLID:  Serial.println(F("] [SOLID ON]")); break;
     case BLINK:  Serial.println(F("] [1S BLINK]")); break;
     case STROBE: Serial.println(F("] [FAST STROBE]")); break;
@@ -72,7 +84,7 @@ void finishPing(unsigned long widthUs, unsigned long nowMs) {
 }
 
 void pollSensor(unsigned long nowMs) {
-  if (ping == IDLE) {
+  if (ping == PING_READY) {
     if (nowMs - lastPingMs < pingMs) return;
     lastPingMs = nowMs;
     digitalWrite(trig, HIGH);
@@ -100,6 +112,11 @@ void pollSensor(unsigned long nowMs) {
 
 void loop() {
   unsigned long nowMs = millis();
+  // Expire even between pings. Unsigned subtraction tolerates millis() rollover.
+  if (zone != IDLE && nowMs - lastMoveMs >= holdMs) {
+    zone = IDLE;
+    setLights(false);
+  }
   pollSensor(nowMs);
   if (zone != BLINK && zone != STROBE) return;
   unsigned long halfPeriodMs = zone == BLINK ? 500 : 100;

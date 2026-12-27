@@ -83,3 +83,6 @@ p a,#table a{color:var(--accent);text-decoration:underline}
  .levels b,.levels span{display:block;margin:6px 0 0;font-size:12px;letter-spacing:0}
  .levels i{width:7px;height:7px;margin-right:5px}
 }
+.motion{max-width:760px;margin:18px auto}
+.motion summary{text-align:center;color:var(--accent);cursor:pointer}
+.motion p{margin:12px 0}

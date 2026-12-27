@@ -38,7 +38,7 @@ Point the silver cans out over the edge. Align all four pins, check the printed 
 
 If fit, ratings or aim are uncertain, leave the KY-008 out. The onboard LED follows the same pattern without a code change. For an optional external LED, connect its long leg to D13 and its short leg through a 220 Ω resistor to adjacent GND. Keep bare leads separated.
 
-## 4. Upload and check all three zones
+## 4. Upload and test the movement timer
 
 Connect USB-B to your Mac. Open `firmware/zero_wire/zero_wire.ino` in Arduino IDE, choose Arduino Uno and its USB port, then Upload. Open Serial Monitor at 115200 baud.
 
@@ -48,21 +48,32 @@ For the CLI, install the Arduino AVR core and replace the example port with the 
 PORT=/dev/cu.usbmodemXXXX; arduino-cli compile --fqbn arduino:avr:uno --upload -p "$PORT" firmware/zero_wire && arduino-cli monitor -p "$PORT" --config baudrate=115200
 ```
 
-Move a flat target in front of the sensor, outside the beam. The laser and onboard L LED change together. Each blink pattern starts on and repeats until the zone changes.
+The Uno starts in `[IDLE]`. A change of **4 cm or more** between consecutive valid readings, toward or away from the sensor, starts a **20-second hold**. Every movement resets the full 20,000 ms timer. The first reading after startup or a missing echo sets a baseline.
 
-| Distance | Laser and L LED | Serial |
+A target moving from under 1 m to 1 m or farther also triggers the hold, even if the change is under 4 cm. Losing the echo from a target under 1 m counts once. Repeated missing echoes do not extend the timer.
+
+| Condition | Laser and L LED | Serial |
 |---|---|---|
-| 100 cm or farther, or no echo | Off | `[CLEAR]` |
-| 50 cm to under 100 cm | Continuously on | `[SOLID ON]` |
-| 20 cm to under 50 cm | 500 ms on, 500 ms off | `[1S BLINK]` |
-| Under 20 cm | 100 ms on, 100 ms off | `[FAST STROBE]` |
+| Startup or 20 seconds without movement | Off | `[IDLE]` |
+| Active, 50 cm or farther, or no echo | Continuously on | `[SOLID ON]` |
+| Active, 20 cm to under 50 cm | 500 ms on, 500 ms off | `[1S BLINK]` |
+| Active, under 20 cm | 100 ms on, 100 ms off | `[FAST STROBE]` |
+
+### Test the timer
+
+Keep the test target outside the beam. Start with a flat book at 75 cm and wait for `[IDLE]`. Move it to 70 cm in one quick motion. Both lights should come on. After 15 seconds, move it again to 60 cm. Both should still be on at the original 20-second mark and turn off **20 seconds after the second move**.
+
+Next, move to 35 cm, then 15 cm. Remove the book. If the sensor loses the echo, expect solid light for another 20 seconds. Example output, with repeated lines omitted, is shown below.
 
 ```text
-120.0 cm [....................] [CLEAR]
-75.0 cm [#####...............] [SOLID ON]
+75.0 cm [#####...............] [IDLE]
+70.0 cm [######..............] [SOLID ON]
+60.0 cm [########............] [SOLID ON]
+60.0 cm [########............] [IDLE]
 35.0 cm [#############.......] [1S BLINK]
 15.0 cm [#################...] [FAST STROBE]
--- cm [....................] [CLEAR]
+-- cm [....................] [SOLID ON]
+-- cm [....................] [IDLE]
 ```
 
-The sensor pings every 80 ms. A missing echo times out after 25 ms and switches both outputs off. Very close, soft or angled targets can cause missed echoes. If you see repeated dashes, check pin order with USB disconnected, then retry with a flat book at 75 cm.
+The sensor pings every 80 ms. A 25 ms timeout prints `-- cm`. Very close, soft or angled targets can cause missed echoes. If you see repeated dashes, disconnect USB, check pin order and retry with a flat book at 75 cm.

@@ -9,9 +9,9 @@ const steps = [
   ['Seat the KY-008',
    'The laser is enabled by default. With USB unplugged, match all three pins. This view isolates the laser for clarity. Only seat it if both boards fit freely and the laser draws 20 mA or less, including startup. Secure its aim toward a matte wall below eye level, away from eyes and reflections.',
    [['KY-008','Uno'],['S','D5 · follows L LED'],['Middle','D6 · floating INPUT'],['−','D7 · OUTPUT LOW']]],
-  ['Test all three zones',
-   'Connect USB-B to your Mac. Select Arduino Uno and its USB port in Arduino IDE, then upload the sketch. Open Serial Monitor at 115200 baud. Move a flat target toward the sensor outside the beam. The laser and L LED switch together.',
-   [['Distance','Serial Monitor'],['100 cm or more / no echo','[CLEAR]'],['50 to under 100 cm','[SOLID ON]'],['20 to under 50 cm','[1S BLINK]'],['Under 20 cm','[FAST STROBE]']]]
+  ['Test the 20-second hold',
+   'Connect USB-B to your Mac. Select Arduino Uno and its USB port in Arduino IDE, then upload the sketch. Open Serial Monitor at 115200 baud. Outside the beam, move a flat target from 75 to 35 cm, then to 15 cm. Watch the blink speed up. Hold still for 20 seconds to see [IDLE].',
+   [['Condition','Serial Monitor'],['20 s still','[IDLE]'],['Active · ≥50 cm or no echo','[SOLID ON]'],['20 to under 50 cm','[1S BLINK]'],['Under 20 cm','[FAST STROBE]']]]
 ];
 const pad = n => String(n).padStart(2,'0');
 const src = i => 'steps/step-'+pad(i+1)+'.webp';
